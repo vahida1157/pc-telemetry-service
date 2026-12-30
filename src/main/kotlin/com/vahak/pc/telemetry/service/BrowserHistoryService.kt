@@ -1,9 +1,9 @@
 package com.vahak.pc.telemetry.service
 
-import com.vahak.pc.telemetry.domain.BrowserHistory
 import com.vahak.pc.telemetry.dto.BrowserHistoryDto
 import com.vahak.pc.telemetry.repository.BrowserHistoryRepository
-import org.springframework.data.domain.PageRequest
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -13,10 +13,14 @@ class BrowserHistoryService(
 ) {
     @Transactional
     fun saveHistory(childId: String, historyList: List<BrowserHistoryDto>) {
-        val entities = historyList.map {
-            BrowserHistory(id = it.id, childId = childId, url = it.url, title = it.title, timestamp = it.timestamp)
+        historyList.forEach { dto ->
+            val affected = historyRepo.upsertOwnedHistory(
+                dto.id, childId, dto.url, dto.title, dto.timestamp
+            )
+            if (affected != 1) {
+                throw ResponseStatusException(HttpStatus.FORBIDDEN, "History access denied")
+            }
         }
-        historyRepo.saveAll(entities)
     }
 
     @Transactional(readOnly = true)
