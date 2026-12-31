@@ -27,9 +27,10 @@ class ChildAuthorizationClient(
 		setReadTimeout(3000)
 	})
 
-	fun requireChild(jwt: Jwt, childId: UUID) = requireChildren(jwt, setOf(childId))
+	fun requireChild(jwt: Jwt, childId: UUID, requiredCapability: String? = null) =
+		requireChildren(jwt, setOf(childId), requiredCapability)
 
-	fun requireChildren(jwt: Jwt, childIds: Collection<UUID>) {
+	fun requireChildren(jwt: Jwt, childIds: Collection<UUID>, requiredCapability: String? = null) {
 		val uniqueIds = childIds.toSet()
 		if (uniqueIds.isEmpty()) return // No child data requested.
 
@@ -37,7 +38,9 @@ class ChildAuthorizationClient(
 			setBearerAuth(jwt.tokenValue)
 			contentType = MediaType.APPLICATION_JSON
 		}
-		val request = HttpEntity(mapOf("childIds" to uniqueIds), headers)
+		val body = mutableMapOf<String, Any>("childIds" to uniqueIds)
+		requiredCapability?.let { body["requiredCapability"] = it }
+		val request = HttpEntity(body, headers)
 
 		val status = try {
 			restTemplate.postForEntity<Void>(authorizeUrl, request).statusCode

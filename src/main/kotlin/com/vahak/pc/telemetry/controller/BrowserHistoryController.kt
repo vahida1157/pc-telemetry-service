@@ -35,7 +35,7 @@ class BrowserHistoryController(
         @RequestParam end: Long,
         @AuthenticationPrincipal jwt: Jwt
     ): ResponseEntity<List<BrowserHistoryDto>> {
-        authorization.requireChild(jwt, childId)
+        authorization.requireChild(jwt, childId, "BROWSER_HISTORY")
         val history = telemetryService.getHistoryForDateRange(childId.toString(), start, end)
         return ResponseEntity.ok(history)
     }

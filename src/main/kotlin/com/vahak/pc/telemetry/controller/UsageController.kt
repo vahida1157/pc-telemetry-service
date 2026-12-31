@@ -42,7 +42,7 @@ class UsageController(
         @RequestParam("date") date: LocalDate,
         @AuthenticationPrincipal jwt: Jwt
     ): ResponseEntity<AppReportResponse> {
-        authorization.requireChild(jwt, childId)
+        authorization.requireChild(jwt, childId, "USAGE_REPORTS")
         val report = usageReportService.getDailyReport(childId, date)
         return ResponseEntity.ok(report)
     }
